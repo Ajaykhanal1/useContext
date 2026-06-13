@@ -1,73 +1,116 @@
-# React + TypeScript + Vite
+`useContext` in React is used to **share data globally** across components without passing props manually (prop drilling).
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+---
 
-Currently, two official plugins are available:
+# 🌍 What problem useContext solves
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Without `useContext`:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```txt
+App → Header → Navbar → Button
+(you pass props through all levels)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+With `useContext`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```txt
+App → Button (direct access)
 ```
+
+---
+
+# 🧠 Simple idea
+
+You create:
+
+1. **Context (data store)**
+2. **Provider (gives data)**
+3. **Consumer (uses data via useContext)**
+
+---
+
+# 🚀 Example: Theme Switch (Light/Dark)
+
+## 1. Create Context
+
+```tsx
+// ThemeContext.tsx
+import { createContext } from "react";
+
+export const ThemeContext = createContext("light");
+```
+
+---
+
+## 2. Wrap App with Provider
+
+```tsx
+// App.tsx
+import { useState } from "react";
+import { ThemeContext } from "./ThemeContext";
+import Home from "./Home";
+
+function App() {
+  const [theme, setTheme] = useState("light");
+
+  return (
+    <ThemeContext.Provider value={theme}>
+      <Home />
+      <button onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+        Toggle Theme
+      </button>
+    </ThemeContext.Provider>
+  );
+}
+
+export default App;
+```
+
+---
+
+## 3. Use Context inside child component
+
+```tsx
+// Home.tsx
+import { useContext } from "react";
+import { ThemeContext } from "./ThemeContext";
+
+function Home() {
+  const theme = useContext(ThemeContext);
+
+  return (
+    <div
+      style={{
+        background: theme === "light" ? "#fff" : "#000",
+        color: theme === "light" ? "#000" : "#fff",
+        height: "100vh",
+      }}
+    >
+      <h1>Current Theme: {theme}</h1>
+    </div>
+  );
+}
+
+export default Home;
+```
+
+---
+
+# 🔥 Key Points (Important for interviews)
+
+* `createContext()` → creates context
+* `<Provider value={...}>` → gives data
+* `useContext(Context)` → reads data
+* Avoids **prop drilling**
+* Best for: theme, auth user, language, global settings
+
+---
+
+# ⚡ Real-world usage examples
+
+* Login user data (AuthContext)
+* Dark/light theme
+* Language (i18n)
+* Cart system (e-commerce)
+
+---
